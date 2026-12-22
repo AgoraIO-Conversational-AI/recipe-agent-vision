@@ -15,7 +15,8 @@ Browser
 Next.js  (rewrites /api/* → AGENT_BACKEND_URL)
   ▼
 Agent backend (server/, :8000)
-  │  builds session with OpenAI(model="gpt-4o-mini", input_modalities=["text","image"])
+  │  builds session with Agent(instructions=build_vision_instructions()),
+  │    OpenAI(model="gpt-4o-mini", input_modalities=["text","image"])
   ▼
 Agora ConvoAI Cloud
   │  user speech → Deepgram STT (managed)
@@ -34,7 +35,8 @@ Agora's Conversational AI Engine captures frames from the user's **published
 video track** (the `localCameraTrack` published via `usePublish` in
 `ConversationComponent.tsx`). These frames are forwarded to the LLM as image
 content. The `input_modalities=["text","image"]` parameter on the `OpenAI`
-vendor enables this path.
+vendor (sent as `pipeline.llm.input_modalities` on the V3 Platform API) enables
+this path.
 
 ## API (agent backend, port 8000)
 
@@ -59,5 +61,5 @@ The browser calls these as `/api/*`; Next rewrites them to `AGENT_BACKEND_URL`.
 | File | Purpose |
 | --- | --- |
 | `server/src/agent.py` | Builds the `OpenAI` vendor with `input_modalities=["text","image"]` |
-| `server/src/vision_config.py` | Pure config: `INPUT_MODALITIES` and system messages |
+| `server/src/vision_config.py` | Pure config: `INPUT_MODALITIES` and `build_vision_instructions()` |
 | `web/src/components/ConversationComponent.tsx` | Adds `useLocalCameraTrack` + `usePublish([mic, camera])` |

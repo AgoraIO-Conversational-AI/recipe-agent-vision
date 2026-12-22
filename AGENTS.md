@@ -9,8 +9,10 @@ with `input_modalities=["text","image"]`.
 
 - **`server/`** — Python FastAPI agent backend (:8000). Owns Agora token
   generation and agent session lifecycle. Uses the `OpenAI` vendor with
-  `input_modalities=["text","image"]` and `vision_config.py` for system
-  messages. SDK: `agora-agents>=2.3.0` (`import agora_agent`).
+  `input_modalities=["text","image"]` (V3 `pipeline.llm.input_modalities`) and
+  `vision_config.py` for the agent `instructions`. SDK: `agora-agents==3.0.0b1`
+  (`import agora_agent`), which calls the V3 Platform API
+  (`https://agents.api.agora.io`).
 - **`web/`** — Next.js 16 / React 19 / TypeScript frontend (:3000). Publishes
   both mic and camera via `agora-rtc-react` (`useLocalCameraTrack`,
   `usePublish([mic, camera])`). Shows a small local camera preview.
@@ -23,7 +25,7 @@ with `input_modalities=["text","image"]`.
 - Browser-facing `/api/*` paths are Next rewrites (`web/next.config.ts`) to the
   agent backend; do not add `web/app/api/**/route.ts` for agent/token logic.
 - Token generation and agent lifecycle live in `server/src/`.
-- Vision config (modalities + system messages) lives in `server/src/vision_config.py`.
+- Vision config (modalities + `build_vision_instructions`) lives in `server/src/vision_config.py`.
 
 ## Supported modes
 
@@ -36,7 +38,10 @@ with `input_modalities=["text","image"]`.
 ## Key vision details
 
 - `INPUT_MODALITIES = ["text", "image"]` is defined in `vision_config.py` and
-  passed to `OpenAI(input_modalities=...)` in `agent.py`.
+  passed to `OpenAI(input_modalities=...)` in `agent.py`; on V3 it is sent as
+  `pipeline.llm.input_modalities`.
+- The prompt is the agent's `instructions`, built by `build_vision_instructions()`
+  in `vision_config.py`.
 - Agora captures the user's **published camera track** and forwards frames as
   image content to the LLM. This is confirmed behavior.
 - The model must be vision-capable and Agora-managed (keyless). Default is `gpt-4o-mini` (env: `OPENAI_MODEL`).
