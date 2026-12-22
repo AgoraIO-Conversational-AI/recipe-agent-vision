@@ -8,6 +8,8 @@ A voice agent that **sees your camera**. The user publishes their camera via
 the web UI and the agent answers the question "what do you see?" by describing
 the most recent frame — no extra configuration beyond standard Agora credentials.
 
+> Looking for the V2 engine version? See the `v2` branch.
+
 ## Prerequisites
 
 - [Python 3.10+](https://www.python.org/)
@@ -120,7 +122,7 @@ needed — Agora manages the OpenAI connection. See [ARCHITECTURE.md](./ARCHITEC
 
 1. The browser publishes both mic audio and the camera track into an Agora RTC channel.
 2. The web UI calls `/api/get_config` (rewritten to the agent backend) to obtain channel credentials.
-3. The backend calls Agora's Conversational AI API to start an agent session using the managed `OpenAI` vendor with `input_modalities=["text","image"]`.
+3. The backend calls Agora's Conversational AI API to start an agent session using the managed `OpenAI` vendor with `input_modalities=["text","image"]` (V3 `pipeline.llm.input_modalities`).
 4. Agora's cloud engine receives the user's audio stream and transcribes it with managed Deepgram STT.
 5. Agora also captures the user's **published camera track** and forwards frames as `image_url` content to `gpt-4o-mini`.
 6. `gpt-4o-mini` reasons over both voice intent and the camera image, and Agora synthesises the reply with managed MiniMax TTS.
