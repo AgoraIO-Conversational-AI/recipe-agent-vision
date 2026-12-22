@@ -10,7 +10,7 @@ with `input_modalities=["text","image"]`.
 - **`server/`** — Python FastAPI agent backend (:8000). Owns Agora token
   generation and agent session lifecycle. Uses the `OpenAI` vendor with
   `input_modalities=["text","image"]` and `vision_config.py` for system
-  messages. SDK: `agora-agents>=2.3.0` (`import agora_agent`).
+  messages. SDK: `agora-agents>=2.3.0,<3` (`import agora_agent`).
 - **`web/`** — Next.js 16 / React 19 / TypeScript frontend (:3000). Publishes
   both mic and camera via `agora-rtc-react` (`useLocalCameraTrack`,
   `usePublish([mic, camera])`). Shows a small local camera preview.
